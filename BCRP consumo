@@ -1,0 +1,410 @@
+#%%
+# Parameters
+inicio = "072026"
+final = "102026"
+trimestre = "4"
+
+#%%
+import os
+import requests
+import pandas as pd
+import numpy as np
+import datetime
+#%%
+import bcchapi
+#%%
+import os
+import shutil
+session = requests.Session()
+#r = session.get(url, stream=True, timeout=30)
+#Archivo
+source_file = r"Z:\Mesa de Inversiones\Bottom-Up\1 Proceso de Inversión Renta Variable\Proyecto Inputs Macro\Complementos BD\Consumo\Históricos\BCR.xlsx"
+source_file2 = r"Z:\Mesa de Inversiones\Bottom-Up\1 Proceso de Inversión Renta Variable\Proyecto Inputs Macro\Complementos BD\Consumo\Históricos\BCR_Chile.xlsx"
+
+#landing
+destination_dir = r"Z:\Mesa de Inversiones\Bottom-Up\1 Proceso de Inversión Renta Variable\Proyecto Inputs Macro\Complementos BD\Consumo\Históricos\Backup"
+
+def copy_file_to_directory(source, des):
+    # Crear el directorio de destino si no existe
+    if not os.path.exists(des):
+        os.makedirs(des)
+    # Extraer el nombre del archivo de la ruta de origen
+    file_name = os.path.basename(source)
+    # Construir la ruta de destino completa
+    dest_file = os.path.join(des, file_name)
+    try:
+        # Copiar el archivo
+        shutil.copyfile(source, dest_file)
+        print(f"Archivo copiado exitosamente.")
+    except Exception as e:
+        print(f"Error al copiar el archivo: {str(e)}")
+
+copy_file_to_directory(source_file, destination_dir)
+copy_file_to_directory(source_file2, destination_dir)
+#%% md
+# BCRP
+#%%
+In = '2007-1'
+Fin = '2050-12'
+#%%
+Codigos_BCRP= ['PN00217MM','PN00218MM','PN00219MM','PN00220MM','PN00221MM','PN00222MM','PN00223MM','PN00224MM','PN00225MM','PN00226MM','PN00227MM',
+               'PN00199MM','PN00205MM','PN00208MM','PN00211MM','PN00214MM','PN00074MM','PN00075MM','PN00077MM','PN00079MM',
+               'PN00228MM','PN00234MM','PN00100MM',
+               'PD04722MM','PN00493MM','PN07807NM','PN07808NM','PN07810NM','PN07811NM','PN07818NM','PN07819NM','PN07827NM','PN07828NM','PN07830NM','PN07831NM','PN07836NM','PN07837NM','PN07838NM','PN07839NM','PN07845NM','PN07848NM','PN07849NM','PN07854NM','PN07857NM','PN07858NM',
+               'PN01064MM','PN01065MM','PN01070MM','PN01071MM','PN01072MM','PN01073MM','PN01074MM','PN01075MM','PN01076MM','PN01077MM','PN01078MM','PN01080MM','PN01081MM','PN01082MM','PN01103MM','PN01104MM','PN01105MM','PN01112MM','PN01113MM','PN01114MM','PN01115MM','PN01120MM','PN01121MM','PN01122MM','PN01123MM','PN01142MM','PN01143MM','PN01148MM','PN01149MM','PN01150MM','PN01151MM','PN10065MM','PN01158MM','PN01159MM','PN01160MM','PN01161MM','PN01162MM','PN01163MM','PN01164MM','PN01165MM','PN01166MM','PN01173MM','PN01174MM','PN01175MM','PN01176MM','PN01177MM','PN01178MM','PN01179MM','PN01180MM','PN01181MM','PN01182MM','PN01183MM','PN01184MM','PN01185MM','PN01186MM','PN01187MM','PN01188MM','PN01189MM','PN01190MM','PN01191MM','PN01192MM','PN01193MM','PN01194MM','PN01195MM','PN01196MM','PN01197MM','PN01198MM','PN01199MM','PN01200MM','PN01201MM','PN01202MM','PN01203MM','PN01204MM',
+               'PD12912AM','PD38048AM','PD38041AM','PD38042AM','PD38043AM','PD38044AM','PD38045AM','PD38046AM','PD38047AM','PD37981AM','PD39751AM','PD39752AM','PD39753AM','PD39754AM','PD39755AM','PD39756AM','PD39757AM','PD39758AM','PD39759AM','PD39760AM','PD39761AM','PD39762AM','PD39763AM','PD39764AM','PD39765AM','PD39766AM','PD39767AM','PD39768AM','PD39769AM','PD39770AM','PD39771AM','PD39772AM','PD39773AM','PD39774AM','PD39775AM','PD39776AM','PD39777AM','PD39778AM','PD39779AM','PD39780AM','PD39781AM','PD39782AM','PD39783AM','PD39784AM','PD39785AM','PD39786AM','PD39787AM','PD39788AM','PD39789AM','PD39790AM','PD39791AM','PD39792AM','PD39793AM','PD39794AM','PD39795AM','PD39869AM','PD39870AM','PD39871AM','PD39872AM','PD39873AM','PD39874AM','PD39875AM','PD39876AM','PD39877AM','PD39878AM','PD39879AM','PD39880AM','PD39881AM','PD39882AM','PD39883AM','PD39884AM','PD39885AM','PD39886AM','PD39887AM','PD39888AM','PD39889AM','PD39890AM','PD39891AM','PD39892AM','PD39893AM','PD39894AM','PD39895AM','PD39896AM','PD39897AM','PD39898AM','PD39899AM','PD39900AM','PD39901AM','PD39902AM','PD39903AM','PD39904AM','PD39905AM','PD39906AM','PD39907AM','PD39908AM','PD39909AM','PD39910AM','PD39911AM','PD39912AM','PD39913AM','PD39914AM','PD39915AM','PD39916AM','PD39917AM','PD39918AM','PD39919AM','PD39920AM','PD39921AM','PD39922AM','PD39923AM','PD39924AM','PD39925AM','PD39926AM','PD39927AM','PD39928AM','PD39929AM','PD39930AM','PD39931AM',
+               'PN37695PM','PN37697PM','PN31879GM','PN31881GM','PN31883GM','PN31885GM','PN38050GM','PN38051GM','PN38052GM','PN38053GM','PN38054GM','PN38055GM','PN38056GM','PN38057GM','PN38058GM','PN38059GM','PN38060GM','PN38061GM','PN38062GM','PN38069GM','PN38070GM',
+               'PD12912AM','PD38048AM','PD38041AM','PD38042AM','PD38043AM','PD38044AM','PD38045AM','PD38046AM','PD38047AM','PD37981AM','PD39751AM','PD39752AM','PD39753AM','PD39754AM','PD39755AM','PD39756AM','PD39757AM','PD39758AM','PD39759AM','PD39760AM','PD39761AM','PD39762AM','PD39763AM','PD39764AM','PD39765AM','PD39766AM','PD39767AM','PD39768AM','PD39769AM','PD39770AM','PD39771AM','PD39772AM','PD39773AM','PD39774AM','PD39775AM','PD39776AM','PD39777AM','PD39778AM','PD39779AM','PD39780AM','PD39781AM','PD39782AM','PD39783AM','PD39784AM','PD39785AM','PD39786AM','PD39787AM','PD39788AM','PD39789AM','PD39790AM','PD39791AM','PD39792AM','PD39793AM','PD39794AM','PD39795AM',
+               'PD37965AM','PD37966AM','PD38039AM','PD38040AM','PD37967GM','PD37982GM','PD39796PM','PD39797PM','PD37971BM','PD37972BM','PD37973BM','PD37974BM','PD37975BM','PD37976BM','PD37977BM','PD37978BM','PD38036MM','PD38037MM','PD38038MM',
+               'PN02124PM','PN37695PM','PN37696PM','PN37697PM','PN02125PM','PN31879GM','PN31880GM','PN31881GM','PN31882GM','PN31883GM','PN31884GM','PN31885GM','PN31886GM','PN38050GM','PN38051GM','PN38052GM','PN38053GM','PN38054GM','PN38055GM','PN38056GM','PN38057GM','PN38058GM','PN38059GM','PN38060GM','PN38061GM','PN38062GM','PN38069GM','PN38070GM','PN38063GM','PN38064GM','PN38065GM','PN38066GM','PN38067GM','PN38068GM',
+               'PN01296PM','PN01297PM','PN01298PM','PN01299PM','PN01300PM','PN01301PM','PN01302PM','PN01303PM','PN01304PM','PN01305PM','PN01306PM','PN01308PM','PN01309PM','PN01310PM','PN01311PM','PN38705PM','PN38706PM','PN38707PM','PN39521PM','PN38708PM','PN39522PM','PN38709PM','PN38710PM','PN38711PM','PN39447PM','PN39523PM',
+               'PN01755AM','PN01756AM','PN01757AM','PN01758AM','PN01759AM','PN01760AM','PN01761AM','PN01762AM','PN01763AM','PN01764AM','PN01765AM','PN01766AM','PN01767AM','PN01768AM','PN01770AM','PN01771AM','PN01772AM','PN01773AM','PN38081AM','PN14206AM','PN01774AM',
+               'PN00231MM','PN00237MM','PN00240MM','PN00243MM','PN00102MM','PN00104MM','PD38049AM', 'PN38706PM', 'PN39445PM','PN01286PM', 'PD41402AM', 'PD41403AM', 'PD41404AM', 'PD41405AM','PD41410AM', 'PD41411AM', 'PD41412AM', 'PD41413AM',
+               'PD41418AM','PD41419AM', 'PD41420AM', 'PD41421AM','PD41426AM', 'PD41427AM', 'PD41428AM', 'PD41429AM','PD41434AM', 'PD41435AM', 'PD41436AM', 'PD41437AM'
+
+               ]
+
+Codigos_BCRP = list(dict.fromkeys(Codigos_BCRP)) 
+#%%
+folder_destino = r"Z:\Mesa de Inversiones\Bottom-Up\1 Proceso de Inversión Renta Variable\Proyecto Inputs Macro\Complementos BD\Consumo\BD\BCR\\"
+folder_destino2 = r"Z:\Mesa de Inversiones\Bottom-Up\1 Proceso de Inversión Renta Variable\Proyecto Inputs Macro\Complementos BD\Consumo\BD\BCR 2\\"
+#%%
+#Formato que se debe crear:
+#https://estadisticas.bcrp.gob.pe/estadisticas/series/api/[códigos de series]/[formato de salida]/[periodo inicial]/[periodo final]/[idioma]
+
+
+URL_Inicial = 'https://estadisticas.bcrp.gob.pe/estadisticas/series/api/'
+#%%
+#Generando los URLs
+array_urls=[]
+for i in Codigos_BCRP:
+    URLCodigo=URL_Inicial+i
+    URLFormato=URLCodigo+'/'+'txt'
+    URLFechas=URLFormato+'/'+In+'/'+Fin
+    array_urls.append(URLFechas)
+#%%
+#def descargar (url: str, folder_destino:str):
+ #   if not os.path.exists(folder_destino):
+ #       os.makedirs(folder_destino)
+ #   nombre_archivo= url.split('/')[6].replace(" ","_")
+ #   nombre_archivo=nombre_archivo+".txt"
+ #   ruta_archivo=os.path.join(folder_destino,nombre_archivo)
+    
+ #   r = requests.get(url, stream=True)
+#    if r.ok:
+#        #print("Grabando en: ", os.path.abspath(ruta_archivo))
+ #       array_rutas_destino.append(os.path.abspath(ruta_archivo))
+ #       with open(ruta_archivo,'wb') as f:
+#            for chunk in r.iter_content(chunk_size=1024*8):
+ #               if chunk:
+ #                   f.write(chunk)
+ #                   f.flush()
+ #                   os.fsync(f.fileno())
+ #   else:
+ #       print("Descarga fallida: ".format(r.status_code,r.text))
+#%%
+def descargar(url: str, folder_destino: str, timeout=30):
+    if not os.path.exists(folder_destino):
+        os.makedirs(folder_destino)
+
+    nombre_archivo = url.split('/')[6].replace(" ", "_") + ".txt"
+    ruta_archivo = os.path.join(folder_destino, nombre_archivo)
+
+    try:
+        r = requests.get(url, stream=True, timeout=timeout)
+        r.raise_for_status()
+
+        array_rutas_destino.append(os.path.abspath(ruta_archivo))
+
+        with open(ruta_archivo, 'wb') as f:
+            for chunk in r.iter_content(chunk_size=8192):
+                if chunk:
+                    f.write(chunk)
+
+    except requests.exceptions.Timeout:
+        print(f"[TIMEOUT] {nombre_archivo}")
+
+    except requests.exceptions.RequestException as e:
+        print(f"[ERROR] {nombre_archivo}: {e}")
+
+#%%
+array_rutas_destino=[]
+for url in array_urls:
+    descargar(url, folder_destino)
+#%%
+Mensual =pd.DataFrame(columns=['Mes/Año'])
+#%%
+Mensual
+#%%
+for i in array_rutas_destino:
+    
+    ruta_csv=str(i.replace("\\","/"))
+    Nombre_Archivo= ruta_csv.split("/")[-1].replace(".","").replace("txt","")
+    bcrtxt=pd.read_csv(ruta_csv,sep="\t",header=None)
+    try:
+        if bcrtxt.iloc[0,0] == "Mes/Año":
+            CategoriaLarga=bcrtxt.iloc[0,1]
+            bcrtxt.iloc[0,1]=Nombre_Archivo
+            bcrtxt.columns=bcrtxt.iloc[0]
+            bcrtxt_Variable=bcrtxt.copy()
+            bcrtxt_Variable.iloc[0,0]="Variable"
+            bcrtxt_Variable.iloc[0,1]=CategoriaLarga
+            bcrtxt=bcrtxt_Variable.copy()
+            Mensual=pd.merge(Mensual,bcrtxt,how='outer',on='Mes/Año')
+    except Exception as e:
+        print(ruta_csv)
+#%%
+#Mensual= Mensual.fillna(0)
+#Mensual_H = Mensual.iloc[0]
+#Mensual_V = Mensual.iloc[:,0]
+#Mensual= Mensual.apply(pd.to_numeric, errors='coerce')
+#Mensual.iloc[0]=Mensual_H
+#Mensual.iloc[:,0]=Mensual_V
+#%%
+filas_datos = Mensual.index[1:]
+cols_numericas = Mensual.columns[1:]
+
+for col in cols_numericas:
+    Mensual[col] = (
+        pd.to_numeric(Mensual.loc[filas_datos, col], errors='coerce')
+        .fillna(0)
+        .astype(float)
+        .reindex(Mensual.index)
+    )
+#%%
+Lista_meses= ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic']
+#%%
+def FECHAS(fechas):
+    
+    a = fechas
+    Mes_str = a[:3]
+    Mes_int = Lista_meses.index(Mes_str)+1
+    Año_int = int(a[4:])
+    date = datetime.date(Año_int,Mes_int,1)
+    
+    return date
+#%%
+#for i in range(0,len(Mensual)-1):
+  #  fechas=Mensual.iloc[i,0]
+  #  date = FECHAS(fechas)
+  #  Mensual.iloc[i,0]=date
+#%%
+Lista_meses = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic']
+
+def FECHAS_STR(fechas):
+    # Caso NaN o no string
+    if not isinstance(fechas, str):
+        return fechas
+
+    fechas = fechas.strip()
+
+    # Si ya está en formato YYYY-MM-DD, no tocar
+    if len(fechas) == 10 and fechas[4] == '-' and fechas[7] == '-':
+        return fechas
+
+    # Validar formato mínimo esperado: Abr.2007
+    if len(fechas) < 7:
+        return fechas
+
+    Mes_str = fechas[:3]
+
+    if Mes_str not in Lista_meses:
+        return fechas  # no romper el pipeline
+
+    Mes_int = Lista_meses.index(Mes_str) + 1
+    Año_int = int(fechas[-4:])
+
+    return f"{Año_int:04d}-{Mes_int:02d}-01"
+Mensual.iloc[1:, 0] = Mensual.iloc[1:, 0].apply(FECHAS_STR)
+
+#%%
+Ruta_Base=r"Z:\Mesa de Inversiones\Bottom-Up\1 Proceso de Inversión Renta Variable\Proyecto Inputs Macro\Complementos BD\Consumo\Históricos\BCR.xlsx"
+DF_F = Mensual.copy()
+    
+with pd.ExcelWriter(Ruta_Base ,  mode="a", engine="openpyxl",if_sheet_exists = 'replace') as writer:
+    DF_F.to_excel(writer, sheet_name="Sheet1", index = False)
+#%%
+# import re
+# import glob
+# from pathlib import Path
+# from datetime import datetime
+# import urllib.request
+
+# # Configuración
+# BASE_URL = "https://estadisticas.bcrp.gob.pe/estadisticas/series/documentos/101/NE"
+# BASE_DIR = r"Z:\Mesa de Inversiones\Bottom-Up\1 Proceso de Inversión Renta Variable\Proyecto Inputs Macro\Complementos BD\Consumo\BD\BCR 2"  # <-- CAMBIA ESTA RUTA
+# LOOKBACK = 24  # meses hacia atrás
+# LOOKAHEAD = 2  # meses hacia adelante
+# TIMEOUT = 30
+
+# series_base = [
+#     "NEEXP202505G5","NEEXP202505G7","NEEXP202505G4","NEEXP202505G9",
+#     "NEEXP202505G11","NEEXP202505G110","NEEXP202505G13","NEEXP202505G130",
+#     "NEEXP202505G15","NEEXP202505G150","NEEXP202505G17","NEEXP202505G16"
+# ]
+
+# def sufijos(lista):
+#     return [re.search(r"G(\d+)$", s).group(1) for s in lista if re.search(r"G(\d+)$", s)]
+
+# def add_months(yyyymm, delta):
+#     y, m = int(yyyymm[:4]), int(yyyymm[4:])
+#     total = y * 12 + m - 1 + delta
+#     y2, m2 = divmod(total, 12)
+#     return f"{y2:04d}{m2+1:02d}"
+
+# def descargar(url):
+#     try:
+#         with urllib.request.urlopen(url, timeout=TIMEOUT) as r:
+#             data = r.read()
+#             return data if data[:2] == b'PK' and len(data) > 300 else None
+#     except:
+#         return None
+
+# def limpiar_antiguos(sufijo, conservar):
+#     for f in glob.glob(str(Path(BASE_DIR)/f"NEEXP??????G{sufijo}.xlsx")):
+#         if conservar not in f:
+#             Path(f).unlink(missing_ok=True)
+
+# def main():
+#     Path(BASE_DIR).mkdir(parents=True, exist_ok=True)
+#     hoy = datetime.today().strftime("%Y%m")
+#     for s in sufijos(series_base):
+#         encontrado = False
+#         for delta in list(range(0, LOOKAHEAD+1)) + list(range(-1, -LOOKBACK-1, -1)):
+#             mm = add_months(hoy, delta)
+#             nombre = f"NEEXP{mm}G{s}.xlsx"
+#             url = f"{BASE_URL}/{nombre}"
+#             data = descargar(url)
+#             if data:
+#                 Path(BASE_DIR, nombre).write_bytes(data)
+#                 limpiar_antiguos(s, mm)
+#                 encontrado = True
+#                 break
+#         if not encontrado:
+#             print(f"[ERROR] No se encontró archivo para G{s}")
+
+# if __name__ == "__main__":
+#     main()
+#%% md
+# Banco Central de Chile
+#%%
+siete = bcchapi.Siete("miguel.munoz@sura.pe", "Apichile2024!")
+#%%
+Series_Chile=siete.cuadro(
+  series=['F034.VDCM.IND.DBC.2018.0.M', 'F032.IMC.IND.Z.Z.EP18.Z.Z.0.M', 'F032.IMC.IND.Z.Z.EP18.COM.Z.0.M', 'F032.IMC.IND.Z.Z.EP18.N03.Z.0.M', 'G034.VCC.IND.CNC.2023.0.M', 'F034.IAC.IND.INE.2018.0.M', 'F034.VCC.IND.INE.2018.0.M', 'F034.VCCPE.IND.INE.2018.0.M', 'F034.VCCVC.IND.INE.2018.0.M', 'F034.VCCMC.IND.INE.2018.0.M', 'F034.VCCBC.IND.INE.2018.0.M', 'F074.IPC.IND.Z.EP09.C.M', 'F074.IPC.VAR.Z.Z.C.M', 'G089.IME.IND.A11.M', 'G089.IME.IND.A12.M', 'G089.IME.IND.A13.M', 'G089.IME.IND.A14.M', 'G089.IME.IND.A15.M', 'G089.IME.IND.A16.M', 'G089.IME.IND.A17.M', 'G089.IME.IND.A18.M', 'G089.IME.IND.A19.M', 'G089.IME.IND.A1A.M', 'G089.IME.IND.A1B.M', 'G089.IME.IND.A1C.M', 'G089.IME.IND.A1.M', 'F089.ICC.IND.B2M.M', 'F089.ICC.IND.B3M.M', 'F089.ICC.IND.B4M.M', 'F089.ICC.IND.B5M.M', 'F089.ICC.IND.B1M.M'],
+  nombres = ['IVDCM', 'Imacec', 'Comercio', 'Imacec no minero', 'Ventas comercio', 'Actividad del comercio', 'Actividad del comercio al por menor', 'Productos electrónicos, para el equipamiento del hogar y tecnológicos', 'Vestuario, calzados y accesorios', 'Materiales para la construcción, herramientas, ferretería y pintura', 'Bienes de consumo diverso', 'IPC General (% YoY)', 'IPC General (% MoM)', 'Situacion actual - Inventarios ', 'Situacion actual - Demanda', 'Situacion actual - Situación general de la empresa', 'Expectativas - Precios', 'Expectativas - Costos', 'Expectativas - Empleo', 'Expectativas - Inversiones', 'Expectativas - Situación económica global del país', 'Expectativas - Situación general del negocio', 'Expectativas  - Ventas', 'Expectativas - Situación financiera empresa', 'Expectativas - Inflación esperada 12 meses', 'Indice de difusión sectorial', 'Subíndice: Situación económica actual ', 'Subíndice: Expectativas económicas', 'Subíndice: Inversiones', 'Subíndice: Trabajo', 'Índice de confianza del consumidor'],
+  desde="2007-01-01",
+  hasta=final[2:]+"-"+final[0:2]+"-"+"01",
+  frecuencia="ME",
+observado={'IVDCM':'last', 'Imacec':'last', 'Comercio':'last', 'Imacec no minero':'last', 'Ventas comercio':'last', 'Actividad del comercio':'last', 'Actividad del comercio al por menor':'last', 'Productos electrónicos, para el equipamiento del hogar y tecnológicos':'last', 'Vestuario, calzados y accesorios':'last', 'Materiales para la construcción, herramientas, ferretería y pintura':'last', 'Bienes de consumo diverso':'last', 'IPC General (% YoY)':'last', 'IPC General (% MoM)':'last', 'Situacion actual - Inventarios ':'last', 'Situacion actual - Demanda':'last', 'Situacion actual - Situación general de la empresa':'last', 'Expectativas - Precios':'last', 'Expectativas - Costos':'last', 'Expectativas - Empleo':'last', 'Expectativas - Inversiones':'last', 'Expectativas - Situación económica global del país':'last', 'Expectativas - Situación general del negocio':'last', 'Expectativas  - Ventas':'last', 'Expectativas - Situación financiera empresa':'last', 'Expectativas - Inflación esperada 12 meses':'last', 'Indice de difusión sectorial':'last', 'Subíndice: Situación económica actual ':'last', 'Subíndice: Expectativas económicas':'last', 'Subíndice: Inversiones':'last', 'Subíndice: Trabajo':'last', 'Índice de confianza del consumidor':'last'}
+)
+#%%
+Ruta_Base=r"Z:\Mesa de Inversiones\Bottom-Up\1 Proceso de Inversión Renta Variable\Proyecto Inputs Macro\Complementos BD\Consumo\Históricos\BCR_Chile.xlsx"
+DF_F = Series_Chile.copy()
+    
+with pd.ExcelWriter(Ruta_Base ,  mode="a", engine="openpyxl",if_sheet_exists = 'replace') as writer:
+    DF_F.to_excel(writer, sheet_name="Sheet1")
+#%% md
+# Informe de la Encuesta Mensual de Expectativas Macroeconómica
+#%%
+import os
+from datetime import date
+from dateutil.relativedelta import relativedelta
+
+import requests
+import pandas as pd
+
+
+BASE = "https://estadisticas.bcrp.gob.pe/estadisticas/series/documentos/101/NE"
+OUT_DIR = r"Z:\Mesa de Inversiones\Bottom-Up\1 Proceso de Inversión Renta Variable\Proyecto Inputs Macro\Complementos BD\Consumo\BD\BCR 2"
+OUT_DIR1 = r"Z:\Mesa de Inversiones\Bottom-Up\1 Proceso de Inversión Renta Variable\Proyecto Inputs Macro\Complementos BD\Consumo\Históricos"
+os.makedirs(OUT_DIR, exist_ok=True)
+
+SERIES_SPEC = [
+    ("G7",  "G7",  "G"),
+    ("G4",  "G4",  "G"),
+    ("G9",  "G9",  "G"),
+    ("G11", "G11", "G"),
+    ("G11", "G110","H"),
+    ("G13", "G13", "G"),
+    ("G13", "G130","H"),
+    ("G15", "G15", "G"),
+    ("G15", "G150","H"),
+    ("G16", "G16", "G"),
+    ("G17", "G17", "G"),
+    ("G5",  "G5",  "G"),
+]
+
+def yyyymm(d: date) -> str:
+    return f"{d.year}{d.month:02d}"
+
+def download_latest_neexp(max_back_months: int = 6) -> tuple[str, str]:
+    start = date.today().replace(day=1) - relativedelta(months=1)
+
+    for k in range(max_back_months + 1):
+        d = start - relativedelta(months=k)
+        code = yyyymm(d)
+        url = f"{BASE}/NEEXP{code}.xlsx"
+        local_path = os.path.join(OUT_DIR, f"NEEXP{code}.xlsx")
+
+        r = requests.get(url, timeout=60)
+        if r.status_code == 200 and len(r.content) > 10_000:
+            with open(local_path, "wb") as f:
+                f.write(r.content)
+            return local_path, code
+
+    raise RuntimeError("No encontré un archivo NEEXP disponible en el rango buscado.")
+
+
+# Ejecuta búsqueda/descarga
+xlsx_path, code = download_latest_neexp(max_back_months=6)
+print(f"Se encontró la versión: NEEXP{code}.xlsx")
+print(f"Archivo descargado en: {xlsx_path}")
+#%%
+def extract_series_from_sheet(xlsx_path: str, sheet: str, excel_col: str) -> pd.Series:
+    usecols = "E," + excel_col
+    df = pd.read_excel(
+        xlsx_path,
+        sheet_name=sheet,
+        usecols=usecols,
+        engine="openpyxl"
+    )
+
+    df.columns = ["Fecha_raw", "valor"]
+    df = df.dropna(subset=["valor"]).copy()
+    df["valor"] = pd.to_numeric(df["valor"], errors="coerce")
+    df = df.dropna(subset=["valor"]).copy()
+
+    start = pd.Timestamp("2016-01-01")
+    df["Mes"] = pd.date_range(start=start, periods=len(df), freq="MS")
+
+    return df.set_index("Mes")["valor"]
+VERSION_FIJA = "11"
+def build_output_table(xlsx_path: str, code_yyyymm: str) -> pd.DataFrame:
+    cols = []
+    for sheet, suffix, excel_col in SERIES_SPEC:
+        try:
+            s = extract_series_from_sheet(xlsx_path, sheet, excel_col)
+        except Exception:
+            continue
+        
+        s.name = f"NEEXP{VERSION_FIJA}{suffix}"
+        cols.append(s)
+
+    out = pd.concat(cols, axis=1).sort_index()
+    out.insert(0, "Mes/Año", out.index.strftime("%Y-%m-%d"))
+    return out.reset_index(drop=True)
+
+
+
+df_out = build_output_table(xlsx_path, code)
+
+out_xlsx = os.path.join(OUT_DIR1, f"NEEXP.xlsx")
+#out_csv  = os.path.join(OUT_DIR, f"OUTPUT_NEEXP{code}.csv")
+
+df_out.to_excel(out_xlsx, index=False)
+#df_out.to_csv(out_csv, index=False, encoding="utf-8-sig")
+
+print("Actualización completada.")
+print(out_xlsx)
+#print(out_csv)
