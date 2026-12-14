@@ -1,0 +1,42 @@
+---------------------------------------------------------------------------
+TypeError                                 Traceback (most recent call last)
+Cell In[12], line 7
+      3     mes = meses_n[int(m)-1]
+      4     anio = i[2::]
+      5     mes_ = meses_[int(m)-1]
+      6     print(mes + ' ' + anio)
+----> 7     main(mes, anio)
+
+Cell In[9], line 82, in main(mes, anio)
+     78 
+     79     #Juntamos todo
+     80     Junto=pd.concat([preciomedio,masalto,masbajo,Preciomediolibretotal,Precioreguladoenbarra])
+     81 
+---> 82     Junto.columns.values[2]=fecha_col
+     83     Key= Junto["Tipo"]+Junto["Empresa"]
+     84     Junto.insert(0,"Key1",Key)
+     85 
+
+File ~\PyCharmMiscProject\.venv\Lib\site-packages\pandas\core\arrays\arrow\array.py:2225, in ArrowExtensionArray.__setitem__(self, key, value)
+   2222     key = key[0]
+   2224 key = check_array_indexer(self, key)
+-> 2225 value = self._maybe_convert_setitem_value(value)
+   2227 if com.is_null_slice(key):
+   2228     # fast path (GH50248)
+   2229     if (
+   2230         isinstance(value, (pa.Array, pa.ChunkedArray))
+   2231         and value.type == self._pa_array.type
+   2232         and len(value) == len(self)
+   2233     ):
+
+File ~\PyCharmMiscProject\.venv\Lib\site-packages\pandas\core\arrays\string_arrow.py:285, in ArrowStringArray._maybe_convert_setitem_value(self, value)
+    283         value = None
+    284     elif not isinstance(value, str):
+--> 285         raise TypeError(
+    286             f"Invalid value '{value}' for dtype 'str'. Value should be a "
+    287             f"string or missing value, got '{type(value).__name__}' instead."
+    288         )
+    289 elif isinstance(value, type(self)):
+    290     pass
+
+TypeError: Invalid value '2025-01-01 00:00:00' for dtype 'str'. Value should be a string or missing value, got 'datetime' instead.
