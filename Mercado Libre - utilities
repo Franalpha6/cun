@@ -1,0 +1,355 @@
+#%%
+# Parameters
+inicio = "012025"
+final = "082026"
+
+#XLS 
+#inicio = "012019"
+#final = "112020"
+
+
+#%%
+import pandas as pd
+import numpy as np
+import re
+import datetime
+import os
+#%%
+# mes = 'Febrero'
+# anio = '2023'
+# mes_ = "fe"
+# meses_n = "02"
+# meses_ = "fe"
+#%%
+a1, a2, m1, m2 = inicio[2::], final[2::], inicio[0:2], final[0:2]
+rango_anios = range(int(a1),int(a2)+1)
+#%%
+meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre']
+meses_ = ['en','fe','ma','ab','my','jn','jl','ag','se','oc','no','di']
+meses_n = ['01','02','03','04','05','06','07','08','09','10','11','12']
+meses_m = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'setiembre', 'octubre', 'noviembre', 'diciembre']
+#%% md
+### Generador de backups
+
+#%%
+# import os
+# import shutil
+
+# source_file = r"Z:\Mesa de Inversiones\Bottom-Up\1 Proceso de Inversión Renta Variable\Proyecto Inputs Macro\Complementos BD\Utilities\Históricos\1. BD Produccion.xlsx"
+# source_file2 = r"Z:\Mesa de Inversiones\Bottom-Up\1 Proceso de Inversión Renta Variable\Proyecto Inputs Macro\Complementos BD\Utilities\Históricos\7. Produccion por Tipo.xlsx"
+
+# destination_dir = r"Z:\Mesa de Inversiones\Bottom-Up\1 Proceso de Inversión Renta Variable\Proyecto Inputs Macro\Complementos BD\Utilities\Históricos\Backup"
+
+# def copy_file_to_directory(source, des):
+#     # Crear el directorio de destino si no existe
+#     if not os.path.exists(des):
+#         os.makedirs(des)
+#     # Extraer el nombre del archivo de la ruta de origen
+#     file_name = os.path.basename(source)
+#     # Construir la ruta de destino completa
+#     dest_file = os.path.join(des, file_name)
+#     try:
+#         # Copiar el archivo
+#         shutil.copyfile(source, dest_file)
+#         print(f"Archivo copiado exitosamente.")
+#     except Exception as e:
+#         print(f"Error al copiar el archivo: {str(e)}")
+
+# copy_file_to_directory(source_file, destination_dir)
+# copy_file_to_directory(source_file2, destination_dir)
+#%% md
+### Establece cuales son los meses actualizar en base de los meses incluidos anteriormente. Esto tiene un output de una lista con el siguiente formato de fechas: mmyyyy
+#%%
+array_rutas = []
+for i in rango_anios:
+    if(rango_anios[-1]==i):
+        if (len(rango_anios)==1):
+            for j in range(int(m1),int(m2)+1):
+                if(len(str(j))==1):
+                    j = '0'+ str(j)
+                    
+                ruta = str(j) + str(i)
+                array_rutas.append(ruta)
+
+        else:
+            for j in range(1,int(m2)+1):
+                if(len(str(j))==1):
+                    j = '0' + str(j)
+                ruta = str(j) + str(i) 
+                array_rutas.append(ruta)
+                
+    elif(i != rango_anios[0]):
+        for j in range(1,13):
+            if(len(str(j))==1):
+                j = '0' + str(j)
+            ruta = str(j) + str(i)
+            array_rutas.append(ruta)
+        
+    else:
+        if (len(rango_anios)==1):
+            for j in range(int(m1),int(m2)+1):
+                if(len(str(j))==1):
+                    j = '0' + str(j)
+                ruta = str(j) + str(i)
+                array_rutas.append(ruta)
+
+        else:
+            for j in range(int(m1),13):
+                if(len(str(j))==1):
+                    j = '0' + str(j)
+                ruta = str(j) + str(i)
+                array_rutas.append(ruta)
+#%%
+import warnings
+warnings.filterwarnings("ignore")
+#%%
+def main(mes, anio):
+    
+#     archivo = r"Z:\Mesa de Inversiones\Bottom-Up\1 Proceso de Inversión Renta Variable\Proyecto Inputs Macro\Complementos BD\Utilities\BD\Distribución\Mercado Libre de Electricidad\\"  +mes +anio + ".xls"
+#     File_found = False
+
+#     for i in range (12,0, -1):
+#         if os.path.isfile(archivo):
+#             File_found=True
+#             last_file = archivo
+#             break
+#     if not File_found:
+#         print("Error Base: "+ mes + " " +anio)
+
+    archivo_xls = r"Z:\Mesa de Inversiones\Bottom-Up\1 Proceso de Inversión Renta Variable\Proyecto Inputs Macro\Complementos BD\Utilities\BD\Distribución\Mercado Libre de Electricidad\\" + mes + anio + ".xls"
+    archivo_xlsx = r"Z:\Mesa de Inversiones\Bottom-Up\1 Proceso de Inversión Renta Variable\Proyecto Inputs Macro\Complementos BD\Utilities\BD\Distribución\Mercado Libre de Electricidad\\" + mes + anio + ".xlsx"
+    File_found = False
+
+    for archivo in [archivo_xls, archivo_xlsx]:
+        if os.path.isfile(archivo):
+            File_found = True
+            last_file = archivo
+            break
+
+    if not File_found:
+        print("Error Base: " + mes + " " + anio)
+        
+
+    #Hallamos la fecha del excel
+
+    sheet1 = pd.read_excel(archivo,"PMedio_NT",header=None) 
+    hojafecha=sheet1.copy()
+    hojafecha=hojafecha.loc[::,1:3]
+
+    Primfila =hojafecha[hojafecha[1]=="Precio Medio"].index[0]
+    hojafecha=hojafecha.loc[Primfila:Primfila+6,::]
+    fecha_col=hojafecha[1].iloc[-1]
+
+    #Precios medios libres
+    sheet2 = pd.read_excel(archivo,"PMedio_Empresa",header=None)
+    pmlibre=sheet2.copy()
+
+    Ultfila =pmlibre[pmlibre[2]=="Precio Medio por Suministrador"].index[0]-1
+    pmlibre=pmlibre.iloc[4:Ultfila,1:5]
+    pmlibre=pmlibre.set_axis(["Empresa","Precio Medio","Más Alto","Más Bajo"],axis=1)
+
+    pmlibre=pmlibre.reset_index(drop=True)
+    preciomedio=pmlibre[["Empresa","Precio Medio"]]
+    preciomedio.insert(0,"Tipo","Precio Medio")
+    preciomedio=preciomedio.set_axis(["Tipo","Empresa","Precio"],axis=1)
+
+    masalto=pmlibre[["Empresa","Más Alto"]]
+    masalto.insert(0,"Tipo","Precio Más Alto")
+    masalto=masalto.set_axis(["Tipo","Empresa","Precio"],axis=1)
+
+    masbajo=pmlibre[["Empresa","Más Bajo"]]
+    masbajo.insert(0,"Tipo","Precio Más Bajo")
+    masbajo=masbajo.set_axis(["Tipo","Empresa","Precio"],axis=1)
+
+    ###Precios Totales
+
+    pmsuministrador=sheet2.copy()
+    Primfila =pmsuministrador[pmsuministrador[2]=="Precio Medio por Suministrador"].index[0]
+    pmsuministrador=pmsuministrador.iloc[Primfila+1:Primfila+2,1:5]
+
+    pmsuministrador=pmsuministrador.set_axis(["Empresa","Precio Medio por Suministrador","Precio Medio Libre Total","Precio Regulado en Barra Lima"],axis=1)
+
+    pmsuministrador=pmsuministrador.reset_index(drop=True)
+    pmsuministrador=pmsuministrador[["Precio Medio Libre Total","Precio Regulado en Barra Lima"]]
+    pmsuministrador.insert(0,"Empresa","Total")
+
+    Preciomediolibretotal=pmsuministrador[["Empresa","Precio Medio Libre Total"]]
+    Preciomediolibretotal.insert(0,"Tipo","Precio Medio Libre Total")
+    Preciomediolibretotal=Preciomediolibretotal.set_axis(["Tipo","Empresa","Precio"],axis=1)
+
+    Precioreguladoenbarra=pmsuministrador[["Empresa","Precio Regulado en Barra Lima"]]
+    Precioreguladoenbarra.insert(0,"Tipo","Precio Regulado en Barra Lima")
+    Precioreguladoenbarra=Precioreguladoenbarra.set_axis(["Tipo","Empresa","Precio"],axis=1)
+
+    #Juntamos todo
+    Junto=pd.concat([preciomedio,masalto,masbajo,Preciomediolibretotal,Precioreguladoenbarra])
+
+    Junto.columns.values[2]=fecha_col
+    Key= Junto["Tipo"]+Junto["Empresa"]
+    Junto.insert(0,"Key1",Key)
+
+    #Base total
+    Ruta_Base=r"Z:\Mesa de Inversiones\Bottom-Up\1 Proceso de Inversión Renta Variable\Proyecto Inputs Macro\Complementos BD\Utilities\Históricos\Distribución\Mercado Libre de Electricidad.xlsx"
+
+    DF_F = Junto.copy()
+
+
+    with pd.ExcelFile(Ruta_Base) as writer:
+        BD_Total = writer.parse(sheet_name='Sheet1')
+
+    BD_Total_=BD_Total.copy()
+    BD_Total_['Indicador'] = 'Mapeado'
+    BD_Total_ = BD_Total_.set_index("Key1")
+    dic_Total_ = BD_Total_.to_dict()
+
+    DF_Total2 = DF_F.copy()
+    DF_Total2['Indicador'] =  DF_Total2['Key1'].map(dic_Total_['Indicador'])
+
+    DF_Total2 = DF_Total2.loc[DF_Total2['Indicador'].isin([np.nan])].sort_index(ignore_index=True) 
+    DF_Total2 = DF_Total2.drop(['Indicador'], axis=1)
+    BD_Total = pd.concat([BD_Total, DF_Total2])
+
+    DF_Total = DF_F.set_index("Key1")
+    dic_cr = DF_Total.to_dict()
+    BD_Total[fecha_col] = BD_Total['Key1'].map(dic_cr[fecha_col])  
+
+    with pd.ExcelWriter(Ruta_Base ,  mode="a", engine="openpyxl",if_sheet_exists = 'replace') as writer:
+        BD_Total.to_excel(writer, sheet_name="Sheet1", index = False)
+    
+    
+#%%
+################################################################################
+#%%
+import warnings
+warnings.filterwarnings("ignore")
+#%%
+for i in array_rutas[::1]:
+    m = i[0:2]
+    mes = meses_n[int(m)-1]
+    anio = i[2::] 
+    mes_ = meses_[int(m)-1]
+    print(mes + ' ' + anio)
+    main(mes, anio)
+#%%
+
+#%%
+# def main(mes, anio):
+    
+#     archivo = r"Z:\Mesa de Inversiones\Bottom-Up\1 Proceso de Inversión Renta Variable\Proyecto Inputs Macro\Complementos BD\Utilities\BD\Distribución\Mercado Libre de Electricidad\\"  +mes +anio + ".xls"
+#     File_found = False
+
+#     for i in range (12,0, -1):
+#         if os.path.isfile(archivo):
+#             File_found=True
+#             last_file = archivo
+#             break
+#     if not File_found:
+#         print("Error Base: "+ mes + " " +anio)
+#%%
+
+#%%
+#Aca empieza el cod
+#%%
+archivo = r"Z:\Mesa de Inversiones\Bottom-Up\1 Proceso de Inversión Renta Variable\Proyecto Inputs Macro\Complementos BD\Utilities\BD\Distribución\Mercado Libre de Electricidad\\"  +mes +anio + ".xlsx"
+File_found = False
+
+for i in range (12,0, -1):
+    if os.path.isfile(archivo):
+        File_found=True
+        last_file = archivo
+        break
+if not File_found:
+    print("Error Base: "+ mes + " " +anio)
+
+
+#Hallamos la fecha del excel
+
+sheet1 = pd.read_excel(archivo,"PMedio_NT",header=None) 
+hojafecha=sheet1.copy()
+hojafecha=hojafecha.loc[::,1:3]
+
+Primfila =hojafecha[hojafecha[1]=="Precio Medio"].index[0]
+hojafecha=hojafecha.loc[Primfila:Primfila+6,::]
+fecha_col=hojafecha[1].iloc[-1]
+
+#Precios medios libres
+sheet2 = pd.read_excel(archivo,"PMedio_Empresa",header=None)
+pmlibre=sheet2.copy()
+
+Ultfila =pmlibre[pmlibre[2]=="Precio Medio por Suministrador"].index[0]-1
+pmlibre=pmlibre.iloc[4:Ultfila,1:5]
+pmlibre=pmlibre.set_axis(["Empresa","Precio Medio","Más Alto","Más Bajo"],axis=1)
+
+pmlibre=pmlibre.reset_index(drop=True)
+preciomedio=pmlibre[["Empresa","Precio Medio"]]
+preciomedio.insert(0,"Tipo","Precio Medio")
+preciomedio=preciomedio.set_axis(["Tipo","Empresa","Precio"],axis=1)
+
+masalto=pmlibre[["Empresa","Más Alto"]]
+masalto.insert(0,"Tipo","Precio Más Alto")
+masalto=masalto.set_axis(["Tipo","Empresa","Precio"],axis=1)
+
+masbajo=pmlibre[["Empresa","Más Bajo"]]
+masbajo.insert(0,"Tipo","Precio Más Bajo")
+masbajo=masbajo.set_axis(["Tipo","Empresa","Precio"],axis=1)
+
+###Precios Totales
+
+pmsuministrador=sheet2.copy()
+Primfila =pmsuministrador[pmsuministrador[2]=="Precio Medio por Suministrador"].index[0]
+pmsuministrador=pmsuministrador.iloc[Primfila+1:Primfila+2,1:5]
+
+pmsuministrador=pmsuministrador.set_axis(["Empresa","Precio Medio por Suministrador","Precio Medio Libre Total","Precio Regulado en Barra Lima"],axis=1)
+
+pmsuministrador=pmsuministrador.reset_index(drop=True)
+pmsuministrador=pmsuministrador[["Precio Medio Libre Total","Precio Regulado en Barra Lima"]]
+pmsuministrador.insert(0,"Empresa","Total")
+
+Preciomediolibretotal=pmsuministrador[["Empresa","Precio Medio Libre Total"]]
+Preciomediolibretotal.insert(0,"Tipo","Precio Medio Libre Total")
+Preciomediolibretotal=Preciomediolibretotal.set_axis(["Tipo","Empresa","Precio"],axis=1)
+
+Precioreguladoenbarra=pmsuministrador[["Empresa","Precio Regulado en Barra Lima"]]
+Precioreguladoenbarra.insert(0,"Tipo","Precio Regulado en Barra Lima")
+Precioreguladoenbarra=Precioreguladoenbarra.set_axis(["Tipo","Empresa","Precio"],axis=1)
+
+#Juntamos todo
+Junto=pd.concat([preciomedio,masalto,masbajo,Preciomediolibretotal,Precioreguladoenbarra])
+
+Junto.columns.values[2]=fecha_col
+Key= Junto["Tipo"]+Junto["Empresa"]
+Junto.insert(0,"Key1",Key)
+#%%
+Junto.to_excel("skdnf.xlsx")
+#%%
+# #Base total
+# Ruta_Base=r"Z:\Mesa de Inversiones\Bottom-Up\1 Proceso de Inversión Renta Variable\Proyecto Inputs Macro\Complementos BD\Utilities\Históricos\Distribución\Mercado Libre de Electricidad.xlsx"
+
+# DF_F = Junto.copy()
+
+
+# with pd.ExcelFile(Ruta_Base) as writer:
+#     BD_Total = writer.parse(sheet_name='Sheet1')
+
+# BD_Total_=BD_Total.copy()
+# BD_Total_['Indicador'] = 'Mapeado'
+# BD_Total_ = BD_Total_.set_index("Key1")
+# dic_Total_ = BD_Total_.to_dict()
+
+# DF_Total2 = DF_F.copy()
+# DF_Total2['Indicador'] =  DF_Total2['Key1'].map(dic_Total_['Indicador'])
+
+# DF_Total2 = DF_Total2.loc[DF_Total2['Indicador'].isin([np.nan])].sort_index(ignore_index=True) 
+# DF_Total2 = DF_Total2.drop(['Indicador'], axis=1)
+# BD_Total = pd.concat([BD_Total, DF_Total2])
+
+# DF_Total = DF_F.set_index("Key1")
+# dic_cr = DF_Total.to_dict()
+# BD_Total[fecha_col] = BD_Total['Key1'].map(dic_cr[fecha_col])  
+
+# with pd.ExcelWriter(Ruta_Base ,  mode="a", engine="openpyxl",if_sheet_exists = 'replace') as writer:
+#     BD_Total.to_excel(writer, sheet_name="Sheet1", index = False)
+    
+    
+#%%
+a
