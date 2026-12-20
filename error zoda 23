@@ -1,0 +1,105 @@
+
+======================================================================
+  ZODA — MONITOR DE VALORIZACIÓN AFP INTEGRA
+  Inicio: 20/12/2026 13:39:45
+======================================================================
+
+[1/9] Leyendo configuración de Baskets desde ZODA.xlsm...
+  → 3 financieras | 10 Cons/Const | 12 Min/Utl
+
+[2/9] Actualizando base DQ_IN...
+  → DQ_IN: última fecha registrada = 2026-12-09 00:00:00
+
+[3/9] Leyendo datos de Bloomberg y Capital IQ desde ZODA.xlsm...
+
+[4/9] Limpiando datos y calculando múltiplos de valorización...
+
+Empresa: BVN US Equity
+Fecha: 2024-09-30 00:00:00 | Columna: IQ_EBITDA
+Fecha: 2026-03-31 00:00:00 | Columna: IQ_EBITDA
+Fecha: 2026-09-30 00:00:00 | Columna: IQ_EBITDA
+Fecha: 2026-12-31 00:00:00 | Columna: IQ_EBITDA
+---------------------------------------------------------------------------
+ValueError                                Traceback (most recent call last)
+Cell In[1], line 1341
+   1337 # ==============================================================================
+   1338 # PUNTO DE ENTRADA
+   1339 # ==============================================================================
+   1340 if __name__ == "__main__":
+-> 1341     main()
+   1342 
+
+Cell In[1], line 1103, in main()
+   1099             Datos_CIQ[t] = LimpiandoCIQ(Cons_Const_Datos, Fechas_Tri,     t)
+   1100             Datos_BBG[t] = LimpiandoBBG(Cons_Const_Datos, Fechas_Diarias,  t)
+   1101     for t in Todas_Min_Utl:
+   1102         if _existe(Min_Utl_Datos, t):
+-> 1103             Datos_CIQ[t] = LimpiandoCIQ(Min_Utl_Datos,   Fechas_Tri,     t)
+   1104             Datos_BBG[t] = LimpiandoBBG(Min_Utl_Datos,   Fechas_Diarias,  t)
+   1105 
+   1106     total_pedidos = len(Todas_Finan) + len(Todas_Cons_Const) + len(Todas_Min_Utl)
+
+Cell In[1], line 324, in LimpiandoCIQ(base, fechas_tri, nombre)
+    320                 f"Columna: {data_ciq.columns[columna]}"
+    321             )
+    322 
+    323     _limpiar_vacios(data_ciq)
+--> 324     data_ciq = data_ciq.astype(np.float64)
+    325 
+    326     # Calcular forwards
+    327     data_ciq = forwards_one_year(
+
+File ~\PyCharmMiscProject\.venv\Lib\site-packages\pandas\core\generic.py:6541, in NDFrame.astype(self, dtype, copy, errors)
+   6537             results = [ser.astype(dtype, errors=errors) for _, ser in self.items()]
+   6538 
+   6539         else:
+   6540             # else, only a single dtype is given
+-> 6541             new_data = self._mgr.astype(dtype=dtype, errors=errors)
+   6542             res = self._constructor_from_mgr(new_data, axes=new_data.axes)
+   6543             return res.__finalize__(self, method="astype")
+   6544 
+
+File ~\PyCharmMiscProject\.venv\Lib\site-packages\pandas\core\internals\managers.py:611, in BaseBlockManager.astype(self, dtype, errors)
+    610 def astype(self, dtype, errors: str = "raise") -> Self:
+--> 611     return self.apply("astype", dtype=dtype, errors=errors)
+
+File ~\PyCharmMiscProject\.venv\Lib\site-packages\pandas\core\internals\managers.py:442, in BaseBlockManager.apply(self, f, align_keys, **kwargs)
+    440         applied = b.apply(f, **kwargs)
+    441     else:
+--> 442         applied = getattr(b, f)(**kwargs)
+    443     result_blocks = extend_blocks(applied, result_blocks)
+    445 out = type(self).from_blocks(result_blocks, [ax.view() for ax in self.axes])
+
+File ~\PyCharmMiscProject\.venv\Lib\site-packages\pandas\core\internals\blocks.py:607, in Block.astype(self, dtype, errors, squeeze)
+    604         raise ValueError("Can not squeeze with more than one column.")
+    605     values = values[0, :]  # type: ignore[call-overload]
+--> 607 new_values = astype_array_safe(values, dtype, errors=errors)
+    609 new_values = maybe_coerce_values(new_values)
+    611 refs = None
+
+File ~\PyCharmMiscProject\.venv\Lib\site-packages\pandas\core\dtypes\astype.py:240, in astype_array_safe(values, dtype, copy, errors)
+    237     dtype = dtype.numpy_dtype
+    239 try:
+--> 240     new_values = astype_array(values, dtype, copy=copy)
+    241 except (ValueError, TypeError):
+    242     # e.g. _astype_nansafe can fail on object-dtype of strings
+    243     #  trying to convert to float
+    244     if errors == "ignore":
+
+File ~\PyCharmMiscProject\.venv\Lib\site-packages\pandas\core\dtypes\astype.py:185, in astype_array(values, dtype, copy)
+    182     values = values.astype(dtype, copy=copy)
+    184 else:
+--> 185     values = _astype_nansafe(values, dtype, copy=copy)
+    187 # in pandas we don't store numpy str dtypes, so convert to object
+    188 if isinstance(dtype, np.dtype) and issubclass(values.dtype.type, str):
+
+File ~\PyCharmMiscProject\.venv\Lib\site-packages\pandas\core\dtypes\astype.py:134, in _astype_nansafe(arr, dtype, copy, skipna)
+    130     raise ValueError(msg)
+    132 if copy or object in (arr.dtype, dtype):
+    133     # Explicit copy, or required since NumPy can't view from / to object.
+--> 134     return arr.astype(dtype, copy=True)
+    136 return arr.astype(dtype, copy=copy)
+
+ValueError: could not convert string to float: '#LOADING'
+
+
