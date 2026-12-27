@@ -1,0 +1,69 @@
+Analiza mi codigo python adjunto "BD prod Min.txt" porque necesito sea mas flexible y pueda manejar diversos errores, lo que espero de ti como ouput es unicamnete un archivo python con el codigo necesario para arreglar este tipo de errores, asimismo debe estar escrito como si un humano lo hubiera escrito el codigo, no cambiemos el formato y estructura del output, uno de los errores que paso fue a continuacion este:
+
+
+---------------------------------------------------------------------------
+KeyError                                  Traceback (most recent call last)
+File ~\PyCharmMiscProject\.venv\Lib\site-packages\pandas\core\indexes\base.py:3641, in Index.get_loc(self, key)
+   3640 try:
+-> 3641     return self._engine.get_loc(casted_key)
+   3642 except KeyError as err:
+
+File pandas/_libs/index.pyx:168, in pandas._libs.index.IndexEngine.get_loc()
+--> 168 'Could not get source, probably due dynamically evaluated source code.'
+
+File pandas/_libs/index.pyx:197, in pandas._libs.index.IndexEngine.get_loc()
+--> 197 'Could not get source, probably due dynamically evaluated source code.'
+
+File pandas/_libs/hashtable_class_helper.pxi:7668, in pandas._libs.hashtable.PyObjectHashTable.get_item()
+-> 7668 'Could not get source, probably due dynamically evaluated source code.'
+
+File pandas/_libs/hashtable_class_helper.pxi:7676, in pandas._libs.hashtable.PyObjectHashTable.get_item()
+-> 7676 'Could not get source, probably due dynamically evaluated source code.'
+
+KeyError: 'UNIDAD'
+
+The above exception was the direct cause of the following exception:
+
+KeyError                                  Traceback (most recent call last)
+Cell In[11], line 11
+      7     print(mes + ' ' + anio)
+      8     # print(type(i), i)
+      9     # print(type(anio), anio)
+     10     # print(type(mes), mes)
+---> 11     main(mes, anio)
+     12     print(main)
+
+Cell In[9], line 49, in main(mes, anio)
+     45         if valor not in valores_diccionario:
+     46             print(f"Se encontró un nuevo valor. Agregarlo al diccionario 2: {valor}")
+     47             sys.exit()
+     48 
+---> 49     for valor in dff2['UNIDAD']:
+     50         if valor not in valores_diccionario:
+     51             print(f"Se encontró un nuevo valor. Agregarlo al diccionario 2: {valor}")
+     52             sys.exit()
+
+File ~\PyCharmMiscProject\.venv\Lib\site-packages\pandas\core\frame.py:4378, in DataFrame.__getitem__(self, key)
+   4374 
+   4375         if is_single_key:
+   4376             if self.columns.nlevels > 1:
+   4377                 return self._getitem_multilevel(key)
+-> 4378             indexer = self.columns.get_loc(key)
+   4379             if is_integer(indexer):
+   4380                 indexer = [indexer]
+   4381         else:
+
+File ~\PyCharmMiscProject\.venv\Lib\site-packages\pandas\core\indexes\base.py:3648, in Index.get_loc(self, key)
+   3643     if isinstance(casted_key, slice) or (
+   3644         isinstance(casted_key, abc.Iterable)
+   3645         and any(isinstance(x, slice) for x in casted_key)
+   3646     ):
+   3647         raise InvalidIndexError(key) from err
+-> 3648     raise KeyError(key) from err
+   3649 except TypeError:
+   3650     # If we have a listlike key, _check_indexing_error will raise
+   3651     #  InvalidIndexError. Otherwise we fall through and re-raise
+   3652     #  the TypeError.
+   3653     self._check_indexing_error(key)
+
+KeyError: 'UNIDAD'
